@@ -1,0 +1,64 @@
+---
+import { clientConfig } from '../../../client.config'
+
+interface Props {
+  settings?: any
+}
+
+const { settings } = Astro.props
+const siteName = settings?.branding?.siteName ?? clientConfig.siteName
+const phone = settings?.contact?.phone ?? clientConfig.contactPhone
+const email = settings?.contact?.email ?? clientConfig.contactEmail
+const address = settings?.contact?.address ?? clientConfig.contactAddress
+const linkedin = settings?.social?.linkedin ?? clientConfig.social.linkedin
+const year = new Date().getFullYear()
+---
+
+<footer class="bg-brand-dark text-white mt-16">
+  <div class="container mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-10">
+    <!-- Brand -->
+    <div>
+      <p class="font-serif font-bold text-lg mb-3">{siteName}</p>
+      {address && <p class="text-sm text-white/70 leading-relaxed whitespace-pre-line">{address}</p>}
+    </div>
+
+    <!-- Contact -->
+    <div>
+      <p class="font-semibold text-sm uppercase tracking-wide mb-3">Contact</p>
+      {phone && (
+        <p class="text-sm text-white/80 mb-1">
+          <a href={`tel:${phone}`} class="hover:text-brand-secondary transition-colors">{phone}</a>
+        </p>
+      )}
+      {email && (
+        <p class="text-sm text-white/80">
+          <a href={`mailto:${email}`} class="hover:text-brand-secondary transition-colors">{email}</a>
+        </p>
+      )}
+    </div>
+
+    <!-- Links -->
+    <div>
+      <p class="font-semibold text-sm uppercase tracking-wide mb-3">Quick Links</p>
+      <ul class="space-y-2 text-sm text-white/80">
+        <li><a href="/attorneys" class="hover:text-brand-secondary transition-colors">Attorneys</a></li>
+        <li><a href="/practices" class="hover:text-brand-secondary transition-colors">Practice Areas</a></li>
+        {clientConfig.features.newsAndInsights && (
+          <li><a href="/news" class="hover:text-brand-secondary transition-colors">News & Insights</a></li>
+        )}
+        <li><a href="/contact" class="hover:text-brand-secondary transition-colors">Contact</a></li>
+        {linkedin && (
+          <li>
+            <a href={linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-brand-secondary transition-colors">
+              LinkedIn
+            </a>
+          </li>
+        )}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10 py-4 text-center text-xs text-white/50">
+    &copy; {year} {siteName}. All rights reserved.
+  </div>
+</footer>

@@ -1,16 +1,78 @@
 ---
+/**
+ * HOMEPAGE — CUSTOMIZE PER CLIENT
+ * This is a minimal starter layout. Replace with client-specific design.
+ * All data is available via Payload local API helpers in src/lib/payload.ts
+ */
+export const prerender = true
+
+import Base from '../layouts/Base.astro'
+import AttorneyCard from '../components/attorneys/AttorneyCard.astro'
+import { getAttorneys, getSiteSettings } from '../lib/payload'
+import { buildLegalServiceSchema } from '../lib/seo'
+import { clientConfig } from '../../client.config'
+
+let settings: any = null
+try { settings = await getSiteSettings() } catch {}
+
+const { docs: featuredList } = await getAttorneys({ featured: true, limit: 4 })
+const displayAttorneys = featuredList.length > 0
+  ? featuredList
+  : (await getAttorneys({ limit: 4 })).docs
+
+const siteName = settings?.branding?.siteName ?? clientConfig.siteName
+const tagline = settings?.branding?.tagline ?? clientConfig.siteTagline
+const jsonLd = buildLegalServiceSchema(settings)
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base jsonLd={jsonLd}>
+  <!-- ── Hero — REPLACE with client design ── -->
+  <section class="bg-brand-dark text-white py-24 md:py-32">
+    <div class="container mx-auto px-4 text-center">
+      <h1 class="text-4xl md:text-6xl font-serif font-bold mb-5 leading-tight">
+        {siteName}
+      </h1>
+      {tagline && (
+        <p class="text-lg md:text-2xl opacity-80 mb-10 max-w-2xl mx-auto">{tagline}</p>
+      )}
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/attorneys" class="bg-brand-secondary text-brand-dark px-8 py-3 font-semibold hover:opacity-90 transition-opacity">
+          Our Attorneys
+        </a>
+        <a href="/contact" class="border border-white text-white px-8 py-3 font-semibold hover:bg-white hover:text-brand-dark transition-colors">
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Practice Areas teaser — add client-specific copy ── -->
+  <section class="bg-white py-16">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="text-3xl font-serif font-bold text-brand-dark mb-4">Our Practice Areas</h2>
+      <p class="text-gray-600 mb-8 max-w-xl mx-auto">
+        We provide comprehensive legal services across a range of practice areas.
+      </p>
+      <a href="/practices" class="text-brand-primary font-semibold hover:underline">
+        View All Practice Areas &rarr;
+      </a>
+    </div>
+  </section>
+
+  <!-- ── Featured attorneys ── -->
+  {displayAttorneys.length > 0 && (
+    <section class="bg-brand-light py-16">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-serif font-bold text-brand-dark mb-8 text-center">Our Attorneys</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+          {displayAttorneys.map((a: any) => <AttorneyCard attorney={a} />)}
+        </div>
+        <div class="text-center mt-8">
+          <a href="/attorneys" class="text-brand-primary font-semibold hover:underline">
+            View All Attorneys &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

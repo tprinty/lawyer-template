@@ -1,0 +1,149 @@
+---
+import RichText from '../global/RichText.astro'
+
+interface Props {
+  attorney: any
+}
+const { attorney } = Astro.props
+const heroUrl = attorney.bio_image?.sizes?.hero?.url ?? attorney.bio_image?.url
+
+const tabs = [
+  { id: 'biography',    label: 'Biography',      content: attorney.biography,         show: !!attorney.biography },
+  { id: 'experience',   label: 'Experience',     content: attorney.experience,        show: !!attorney.experience },
+  { id: 'education',    label: 'Education',      content: attorney.education,         show: !!attorney.education },
+  { id: 'affiliations', label: 'Affiliations',   content: attorney.affiliations,      show: !!attorney.affiliations },
+  { id: 'accolades',    label: 'Accolades',      content: attorney.accolades,         show: !!attorney.accolades },
+  { id: 'publications', label: 'Publications',   content: attorney.publications_text, show: !!attorney.publications_text },
+  { id: 'clockoff',     label: 'Off the Clock',  content: attorney.off_the_clock,     show: !!attorney.off_the_clock },
+].filter(t => t.show)
+---
+
+<article>
+  <!-- Bio hero image -->
+  {heroUrl && (
+    <div class="w-full h-56 md:h-80 overflow-hidden">
+      <img
+        src={heroUrl}
+        alt={attorney.name}
+        width="1920"
+        height="862"
+        loading="eager"
+        class="w-full h-full object-cover object-top"
+      />
+    </div>
+  )}
+
+  <div class="container mx-auto px-4 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+      <!-- ── Sidebar ── -->
+      <aside class="md:col-span-1">
+        <h1 class="text-3xl font-serif font-bold text-brand-dark">{attorney.name}</h1>
+        {attorney.job_title && (
+          <p class="text-brand-primary font-medium mt-1">{attorney.job_title}</p>
+        )}
+        {typeof attorney.office === 'object' && attorney.office?.name && (
+          <p class="text-gray-500 text-sm mt-1">{attorney.office.name}</p>
+        )}
+
+        <!-- Contact -->
+        <div class="mt-6 space-y-1.5 text-sm">
+          {attorney.email && (
+            <p>
+              <a href={`mailto:${attorney.email}`} class="text-brand-primary hover:underline">
+                {attorney.email}
+              </a>
+            </p>
+          )}
+          {attorney.direct_phone && <p>{attorney.direct_phone} (direct)</p>}
+          {attorney.main_phone && <p>{attorney.main_phone}</p>}
+          {attorney.cell_phone && <p>{attorney.cell_phone} (cell)</p>}
+        </div>
+
+        <!-- Downloads -->
+        <div class="mt-5 flex flex-wrap gap-3">
+          {attorney.vcard?.url && (
+            <a href={attorney.vcard.url} class="text-sm text-brand-primary hover:underline font-medium">
+              &#8595; vCard
+            </a>
+          )}
+          {attorney.bio_pdf?.url && (
+            <a href={attorney.bio_pdf.url} target="_blank" rel="noopener" class="text-sm text-brand-primary hover:underline font-medium">
+              &#8595; Bio PDF
+            </a>
+          )}
+          {attorney.linkedin && (
+            <a href={attorney.linkedin} target="_blank" rel="noopener noreferrer" class="text-sm text-brand-primary hover:underline font-medium">
+              LinkedIn &rarr;
+            </a>
+          )}
+        </div>
+
+        <!-- Practice Areas -->
+        {attorney.practice_areas?.length > 0 && (
+          <div class="mt-7">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Practice Areas</h2>
+            <ul class="space-y-1">
+              {attorney.practice_areas.map((p: any) => (
+                <li>
+                  <a
+                    href={`/practices/${typeof p === 'object' ? p.slug : p}`}
+                    class="text-sm text-brand-primary hover:underline"
+                  >
+                    {typeof p === 'object' ? p.title : p}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <!-- Admissions -->
+        {attorney.admissions?.length > 0 && (
+          <div class="mt-7">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">Bar Admissions</h2>
+            {attorney.admissions_display ? (
+              <RichText content={attorney.admissions_display} class="text-sm" />
+            ) : (
+              <ul class="space-y-0.5 text-sm text-gray-700">
+                {attorney.admissions.map((a: any) => (
+                  <li>{typeof a === 'object' ? a.state : a}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </aside>
+
+      <!-- ── Main content with accordion tabs ── -->
+      <div class="md:col-span-2" x-data="{ activeTab: 0 }">
+        {tabs.length > 1 && (
+          <div class="flex border-b border-gray-200 mb-6 overflow-x-auto -mx-1 px-1 gap-0">
+            {tabs.map((tab, i) => (
+              <button
+                type="button"
+                x-on:click={`activeTab = ${i}`}
+                x-bind:class={`activeTab === ${i}
+                  ? 'border-brand-primary text-brand-primary font-semibold'
+                  : 'border-transparent text-gray-500 hover:text-brand-primary'`}
+                class="px-4 py-3 text-sm border-b-2 whitespace-nowrap transition-colors focus:outline-none"
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tabs.map((tab, i) => (
+          <div x-show={`activeTab === ${i}`} x-cloak>
+            <RichText content={tab.content} />
+          </div>
+        ))}
+
+        {tabs.length === 0 && (
+          <p class="text-gray-400 italic">No biography content available.</p>
+        )}
+      </div>
+    </div>
+  </div>
+</article>

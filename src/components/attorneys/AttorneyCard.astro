@@ -1,0 +1,58 @@
+---
+interface Props {
+  attorney: {
+    id: string
+    name: string
+    slug: string
+    job_title?: string
+    office?: { name: string } | string
+    directory_image?: {
+      url: string
+      alt: string
+      sizes?: { card?: { url: string } }
+    }
+  }
+}
+
+const { attorney } = Astro.props
+const imgUrl = attorney.directory_image?.sizes?.card?.url ?? attorney.directory_image?.url
+const imgAlt = attorney.directory_image?.alt ?? attorney.name
+const officeName = typeof attorney.office === 'object' ? attorney.office?.name : undefined
+---
+
+<a
+  href={`/attorneys/${attorney.slug}`}
+  class="group block bg-white shadow hover:shadow-lg transition-shadow duration-200 no-underline"
+>
+  <div class="overflow-hidden aspect-[4/5] bg-brand-light">
+    {imgUrl ? (
+      <img
+        src={imgUrl}
+        alt={imgAlt}
+        width="400"
+        height="500"
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+      />
+    ) : (
+      <div class="w-full h-full flex items-center justify-center text-gray-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+      </div>
+    )}
+  </div>
+
+  <div class="p-4 border-t border-gray-100">
+    <h3 class="font-serif font-semibold text-brand-dark text-base leading-snug group-hover:text-brand-primary transition-colors">
+      {attorney.name}
+    </h3>
+    {attorney.job_title && (
+      <p class="text-sm text-gray-600 mt-0.5">{attorney.job_title}</p>
+    )}
+    {officeName && (
+      <p class="text-xs text-gray-400 mt-0.5">{officeName}</p>
+    )}
+  </div>
+</a>

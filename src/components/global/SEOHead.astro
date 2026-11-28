@@ -1,0 +1,85 @@
+---
+import { clientConfig } from '../../../client.config'
+
+interface Props {
+  title?: string
+  description?: string
+  ogImage?: string
+  jsonLd?: object | object[]
+  canonical?: string
+  noIndex?: boolean
+  gtmId?: string
+  ga4Id?: string
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  jsonLd,
+  canonical,
+  noIndex = false,
+  gtmId,
+  ga4Id,
+} = Astro.props
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? clientConfig.siteUrl ?? ''
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
+const canonicalUrl = canonical ?? `${siteUrl}${Astro.url.pathname}`
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+{title && <title>{title}</title>}
+{description && <meta name="description" content={description} />}
+{noIndex && <meta name="robots" content="noindex,nofollow" />}
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Open Graph -->
+{title && <meta property="og:title" content={title} />}
+{description && <meta property="og:description" content={description} />}
+{ogImage && <meta property="og:image" content={ogImage} />}
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalUrl} />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+{title && <meta name="twitter:title" content={title} />}
+{description && <meta name="twitter:description" content={description} />}
+{ogImage && <meta name="twitter:image" content={ogImage} />}
+{clientConfig.seo.twitterHandle && (
+  <meta name="twitter:site" content={clientConfig.seo.twitterHandle} />
+)}
+
+<!-- JSON-LD Structured Data -->
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}
+
+<!-- Google Fonts -->
+{clientConfig.brand.googleFontsUrl && (
+  <link rel="stylesheet" href={clientConfig.brand.googleFontsUrl} />
+)}
+
+<!-- Google Tag Manager -->
+{gtmId && (
+  <script define:vars={{ gtmId }}>
+    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+    var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+    j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+    f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);
+  </script>
+)}
+
+<!-- GA4 (direct, without GTM) -->
+{ga4Id && !gtmId && (
+  <>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+    <script define:vars={{ ga4Id }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', ga4Id);
+    </script>
+  </>
+)}

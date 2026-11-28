@@ -1,0 +1,37 @@
+---
+export const prerender = true
+
+import Base from '../../layouts/Base.astro'
+import AttorneyBio from '../../components/attorneys/AttorneyBio.astro'
+import { getAttorneyBySlug, getAttorneys } from '../../lib/payload'
+import { buildPersonSchema, buildBreadcrumbSchema } from '../../lib/seo'
+import { clientConfig } from '../../../client.config'
+
+export async function getStaticPaths() {
+  const { docs } = await getAttorneys()
+  return docs.map((a: any) => ({ params: { slug: a.slug } }))
+}
+
+const { slug } = Astro.params
+const attorney = await getAttorneyBySlug(slug!)
+
+if (!attorney) return Astro.redirect('/attorneys', 302)
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? clientConfig.siteUrl ?? ''
+const jsonLd = [
+  buildPersonSchema(attorney),
+  buildBreadcrumbSchema([
+    { name: 'Home', url: siteUrl },
+    { name: 'Attorneys', url: `${siteUrl}/attorneys` },
+    { name: (attorney as any).name, url: `${siteUrl}/attorneys/${slug}` },
+  ]),
+]
+
+const metaTitle = (attorney as any).metaTitle ?? `${(attorney as any).name} — ${(attorney as any).job_title ?? 'Attorney'}`
+const metaDescription = (attorney as any).metaDescription ?? undefined
+const ogImage = (attorney as any).ogImage?.url ?? (attorney as any).bio_image?.url
+---
+
+<Base title={metaTitle} description={metaDescription} ogImage={ogImage} jsonLd={jsonLd}>
+  <AttorneyBio attorney={attorney} />
+</Base>

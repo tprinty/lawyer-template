@@ -1,0 +1,22 @@
+---
+export const prerender = true
+
+import Base from '../../layouts/Base.astro'
+import AttorneyDirectory from '../../components/attorneys/AttorneyDirectory.astro'
+import { getAttorneys, getPractices, getOffices } from '../../lib/payload'
+
+const [{ docs: attorneys }, { docs: practices }, { docs: officeList }] = await Promise.all([
+  getAttorneys(),
+  getPractices(),
+  getOffices(),
+])
+
+const offices = officeList.map((o: any) => o.name)
+---
+
+<Base title="Our Attorneys">
+  <div class="container mx-auto px-4 py-10">
+    <h1 class="text-4xl font-serif font-bold text-brand-dark mb-10">Our Attorneys</h1>
+    <AttorneyDirectory attorneys={attorneys} practices={practices} offices={offices} />
+  </div>
+</Base>

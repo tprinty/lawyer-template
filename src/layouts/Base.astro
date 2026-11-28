@@ -1,0 +1,75 @@
+---
+import SEOHead from '../components/global/SEOHead.astro'
+import Header from '../components/global/Header.astro'
+import Footer from '../components/global/Footer.astro'
+import { getSiteSettings } from '../lib/payload'
+import { clientConfig } from '../../client.config'
+import '../styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+  ogImage?: string
+  jsonLd?: object | object[]
+  canonical?: string
+  noIndex?: boolean
+}
+
+const props = Astro.props
+
+let settings: any = null
+try {
+  settings = await getSiteSettings()
+} catch {
+  // During build/dev before DB is seeded, fall back to clientConfig
+}
+
+const siteName = settings?.branding?.siteName ?? clientConfig.siteName
+const sep = clientConfig.seo.titleSeparator ?? ' | '
+const pageTitle = props.title ? `${props.title}${sep}${siteName}` : siteName
+
+const gtmId = settings?.analytics?.gtmId ?? clientConfig.analytics.gtmId || undefined
+const ga4Id = settings?.analytics?.ga4Id ?? clientConfig.analytics.ga4Id || undefined
+const metaDesc = props.description ?? settings?.seoDefaults?.metaDescription ?? clientConfig.seo.defaultDescription
+const ogImg = props.ogImage ?? settings?.seoDefaults?.ogImage?.url
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SEOHead
+      title={pageTitle}
+      description={metaDesc || undefined}
+      ogImage={ogImg}
+      jsonLd={props.jsonLd}
+      canonical={props.canonical}
+      noIndex={props.noIndex}
+      gtmId={gtmId}
+      ga4Id={ga4Id}
+    />
+  </head>
+  <body class="flex flex-col min-h-screen">
+    <!-- GTM noscript fallback -->
+    {gtmId && (
+      <noscript>
+        <iframe
+          src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+        ></iframe>
+      </noscript>
+    )}
+
+    <Header settings={settings} />
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <Footer settings={settings} />
+
+    <!-- Alpine.js for interactive components -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </body>
+</html>

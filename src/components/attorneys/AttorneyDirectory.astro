@@ -1,0 +1,226 @@
+---
+/**
+ * Attorney directory with live filtering.
+ * Initial render is SSR (static). Filters hit /api/attorneys and re-render cards client-side.
+ * Alpine.js is loaded via Base layout.
+ */
+import AttorneyCard from './AttorneyCard.astro'
+import { clientConfig } from '../../../client.config'
+
+interface Props {
+  attorneys: any[]
+  practices: any[]
+  offices: string[]
+}
+
+const { attorneys, practices, offices } = Astro.props
+const showOfficeFilter = clientConfig.features.multiOffice && offices.length > 1
+---
+
+<div
+  x-data="attorneyDirectory()"
+  x-init="init()"
+>
+  <!-- Filters -->
+  <div class="bg-brand-light border border-gray-200 rounded p-4 mb-8 flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[180px]">
+      <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Practice Area</label>
+      <select
+        x-model="filters.practice"
+        class="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary"
+      >
+        <option value="">All Practice Areas</option>
+        {practices.map(p => <option value={p.slug}>{p.title}</option>)}
+      </select>
+    </div>
+
+    {showOfficeFilter && (
+      <div class="flex-1 min-w-[150px]">
+        <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Office</label>
+        <select
+          x-model="filters.office"
+          class="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-primary"
+        >
+          <option value="">All Offices</option>
+          {offices.map(o => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+    )}
+
+    <div class="flex-1 min-w-[180px]">
+      <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Search by Name</label>
+      <input
+        x-model="filters.name"
+        type="text"
+        placeholder="Last name..."
+        class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
+      />
+    </div>
+
+    <button
+      x-show="hasFilters()"
+      x-on:click="clearFilters()"
+      class="text-sm text-brand-primary hover:underline py-2 whitespace-nowrap"
+    >
+      Clear filters
+    </button>
+  </div>
+
+  <!-- Loading indicator -->
+  <div x-show="loading" class="text-center py-16 text-gray-400" aria-live="polite">
+    Loading...
+  </div>
+
+  <!-- No results -->
+  <p x-show="!loading && empty" class="text-center text-gray-500 py-16" aria-live="polite">
+    No attorneys found matching your criteria.
+  </p>
+
+  <!-- Grid — initial SSR cards; replaced by JS after filter -->
+  <div
+    x-show="!loading && !empty"
+    class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+    id="attorney-grid"
+  >
+    {attorneys.map(attorney => <AttorneyCard attorney={attorney} />)}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    (window as any).Alpine.data('attorneyDirectory', () => ({
+      filters: { practice: '', office: '', name: '' },
+      loading: false,
+      empty: false,
+
+      init() {
+        this.$watch('filters', () => this.applyFilters())
+      },
+
+      hasFilters() {
+        return !!(this.filters.practice || this.filters.office || this.filters.name)
+      },
+
+      clearFilters() {
+        this.filters = { practice: '', office: '', name: '' }
+        this.showAll()
+      },
+
+      async applyFilters() {
+        if (!this.hasFilters()) {
+          this.showAll()
+          this.empty = false
+          return
+        }
+
+        // Name-only filter: client-side show/hide on existing cards
+        if (!this.filters.practice && !this.filters.office && this.filters.name) {
+          const q = this.filters.name.toLowerCase()
+          let visible = 0
+          document.querySelectorAll<HTMLElement>('#attorney-grid > a').forEach(card => {
+            const name = card.querySelector('h3')?.textContent?.toLowerCase() ?? ''
+            const show = name.includes(q)
+            card.style.display = show ? '' : 'none'
+            if (show) visible++
+          })
+          this.empty = visible === 0
+          return
+        }
+
+        // API-backed filter
+        this.loading = true
+        this.empty = false
+        try {
+          const params = new URLSearchParams()
+          if (this.filters.practice) params.set('practice', this.filters.practice)
+          if (this.filters.office) params.set('office', this.filters.office)
+
+          const res = await fetch(`/api/attorneys?${params}`)
+          let attorneys: any[] = await res.json()
+
+          if (this.filters.name) {
+            const q = this.filters.name.toLowerCase()
+            attorneys = attorneys.filter(a => a.name?.toLowerCase().includes(q))
+          }
+
+          this.empty = attorneys.length === 0
+          if (!this.empty) this.renderCards(attorneys)
+        } finally {
+          this.loading = false
+        }
+      },
+
+      showAll() {
+        document.querySelectorAll<HTMLElement>('#attorney-grid > a').forEach(card => {
+          card.style.display = ''
+        })
+      },
+
+      renderCards(attorneys: any[]) {
+        const grid = document.getElementById('attorney-grid')
+        if (!grid) return
+
+        // Build cards using DOM API — no innerHTML
+        const fragment = document.createDocumentFragment()
+
+        attorneys.forEach((a: any) => {
+          const link = document.createElement('a')
+          link.href = `/attorneys/${a.slug}`
+          link.className = 'group block bg-white shadow hover:shadow-lg transition-shadow duration-200 no-underline'
+
+          // Image container
+          const imgWrap = document.createElement('div')
+          imgWrap.className = 'overflow-hidden aspect-[4/5] bg-gray-100'
+
+          const imgSrc = a.directory_image?.sizes?.card?.url ?? a.directory_image?.url
+          if (imgSrc) {
+            const img = document.createElement('img')
+            img.src = imgSrc
+            img.alt = a.directory_image?.alt ?? a.name
+            img.width = 400
+            img.height = 500
+            img.loading = 'lazy'
+            img.className = 'w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300'
+            imgWrap.appendChild(img)
+          } else {
+            const placeholder = document.createElement('div')
+            placeholder.className = 'w-full h-full bg-gray-200'
+            imgWrap.appendChild(placeholder)
+          }
+
+          // Text content
+          const textDiv = document.createElement('div')
+          textDiv.className = 'p-4 border-t border-gray-100'
+
+          const h3 = document.createElement('h3')
+          h3.className = 'font-serif font-semibold text-brand-dark text-base'
+          h3.textContent = a.name
+
+          textDiv.appendChild(h3)
+
+          if (a.job_title) {
+            const title = document.createElement('p')
+            title.className = 'text-sm text-gray-600 mt-0.5'
+            title.textContent = a.job_title
+            textDiv.appendChild(title)
+          }
+
+          const officeName = typeof a.office === 'object' ? a.office?.name : ''
+          if (officeName) {
+            const office = document.createElement('p')
+            office.className = 'text-xs text-gray-400 mt-0.5'
+            office.textContent = officeName
+            textDiv.appendChild(office)
+          }
+
+          link.appendChild(imgWrap)
+          link.appendChild(textDiv)
+          fragment.appendChild(link)
+        })
+
+        // Replace grid contents with new fragment
+        grid.replaceChildren(fragment)
+      },
+    }))
+  })
+</script>

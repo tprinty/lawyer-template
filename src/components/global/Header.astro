@@ -1,0 +1,101 @@
+---
+import { clientConfig } from '../../../client.config'
+
+interface Props {
+  settings?: any
+}
+
+const { settings } = Astro.props
+const siteName = settings?.branding?.siteName ?? clientConfig.siteName
+
+// Use CMS nav if set, otherwise fall back to default template nav
+const cmsNav: { label: string; href: string; openInNewTab?: boolean }[] =
+  settings?.headerNav?.length > 0 ? settings.headerNav : []
+
+const defaultNav = [
+  { label: 'Attorneys', href: '/attorneys' },
+  { label: 'Practice Areas', href: '/practices' },
+  ...(clientConfig.features.newsAndInsights ? [{ label: 'News & Insights', href: '/news' }] : []),
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+  ...(clientConfig.features.careers ? [{ label: 'Careers', href: '/careers' }] : []),
+]
+
+const navItems = cmsNav.length > 0 ? cmsNav : defaultNav
+const currentPath = Astro.url.pathname
+---
+
+<header class="sticky top-0 z-50 bg-brand-dark text-white shadow-md">
+  <nav class="container mx-auto px-4 py-4 flex items-center justify-between" aria-label="Main navigation">
+    <a href="/" class="text-xl font-serif font-bold tracking-wide hover:opacity-90 transition-opacity">
+      {siteName}
+    </a>
+
+    <!-- Desktop nav -->
+    <ul class="hidden md:flex items-center gap-6" role="list">
+      {navItems.map(item => (
+        <li>
+          <a
+            href={item.href}
+            target={item.openInNewTab ? '_blank' : undefined}
+            rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+            class:list={[
+              'text-sm font-medium hover:text-brand-secondary transition-colors',
+              { 'text-brand-secondary': currentPath.startsWith(item.href) && item.href !== '/' },
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mobile hamburger -->
+    <button
+      id="menu-toggle"
+      class="md:hidden p-2 rounded focus:outline-none focus:ring-2 focus:ring-brand-secondary"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="block w-6 h-0.5 bg-white mb-1.5 transition-all" id="ham-line-1"></span>
+      <span class="block w-6 h-0.5 bg-white mb-1.5 transition-all" id="ham-line-2"></span>
+      <span class="block w-6 h-0.5 bg-white transition-all" id="ham-line-3"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden md:hidden bg-brand-dark border-t border-white/10" role="navigation">
+    <ul class="container mx-auto px-4 py-4 flex flex-col gap-3" role="list">
+      {navItems.map(item => (
+        <li>
+          <a
+            href={item.href}
+            class="block py-2 text-sm font-medium hover:text-brand-secondary transition-colors"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle')
+  const menu = document.getElementById('mobile-menu')
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = !menu?.classList.contains('hidden')
+    menu?.classList.toggle('hidden')
+    toggle.setAttribute('aria-expanded', String(!isOpen))
+  })
+
+  // Close on outside click
+  document.addEventListener('click', (e) => {
+    if (!toggle?.contains(e.target as Node) && !menu?.contains(e.target as Node)) {
+      menu?.classList.add('hidden')
+      toggle?.setAttribute('aria-expanded', 'false')
+    }
+  })
+</script>

@@ -1,0 +1,116 @@
+---
+export const prerender = true
+
+import Base from '../layouts/Base.astro'
+import RichText from '../components/global/RichText.astro'
+import ContactForm from '../components/global/ContactForm.astro'
+import { getAllPages } from '../lib/payload'
+
+export async function getStaticPaths() {
+  const { docs } = await getAllPages()
+  // Exclude reserved slugs handled by other page files
+  const reserved = new Set(['attorneys', 'practices', 'news'])
+  return docs
+    .filter((p: any) => !reserved.has(p.slug))
+    .map((p: any) => ({ params: { slug: p.slug }, props: { page: p } }))
+}
+
+const { page } = Astro.props
+---
+
+<Base
+  title={page.seo?.metaTitle ?? page.title}
+  description={page.seo?.metaDescription ?? undefined}
+  ogImage={page.seo?.ogImage?.url}
+  noIndex={page.seo?.noIndex ?? false}
+>
+  {/* ── Contact page ── */}
+  {page.pageType === 'contact' && (
+    <div class="container mx-auto px-4 py-10">
+      <h1 class="text-4xl font-serif font-bold text-brand-dark mb-8">{page.title}</h1>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div>
+          {page.content && <RichText content={page.content} />}
+        </div>
+        <ContactForm />
+      </div>
+    </div>
+  )}
+
+  {/* ── Careers page ── */}
+  {page.pageType === 'careers' && (
+    <div class="container mx-auto px-4 py-10 max-w-3xl">
+      {page.careers?.headerImage?.url && (
+        <img
+          src={page.careers.headerImage.url}
+          alt={page.title}
+          class="w-full mb-8 max-h-64 object-cover"
+        />
+      )}
+      <h1 class="text-4xl font-serif font-bold text-brand-dark mb-3">{page.title}</h1>
+      {page.careers?.subtitle && (
+        <p class="text-xl text-gray-600 mb-8">{page.careers.subtitle}</p>
+      )}
+      {page.careers?.body && <RichText content={page.careers.body} class="mb-10" />}
+
+      {/* Collapsible sections */}
+      {page.careers?.lateralPartners && (
+        <details class="mb-4 border border-gray-200 rounded">
+          <summary class="p-4 font-semibold cursor-pointer hover:bg-gray-50 select-none">
+            Lateral Partners
+          </summary>
+          <div class="p-4 pt-0">
+            <RichText content={page.careers.lateralPartners} />
+          </div>
+        </details>
+      )}
+      {page.careers?.attorneys && (
+        <details class="mb-4 border border-gray-200 rounded">
+          <summary class="p-4 font-semibold cursor-pointer hover:bg-gray-50 select-none">
+            Attorneys
+          </summary>
+          <div class="p-4 pt-0">
+            <RichText content={page.careers.attorneys} />
+          </div>
+        </details>
+      )}
+      {page.careers?.legalStaff && (
+        <details class="mb-4 border border-gray-200 rounded">
+          <summary class="p-4 font-semibold cursor-pointer hover:bg-gray-50 select-none">
+            Legal Professional Staff
+          </summary>
+          <div class="p-4 pt-0">
+            <RichText content={page.careers.legalStaff} />
+          </div>
+        </details>
+      )}
+
+      {/* Open positions */}
+      {page.careers?.openPositions?.length > 0 && (
+        <section class="mt-10">
+          <h2 class="text-2xl font-serif font-semibold text-brand-dark mb-6">Open Positions</h2>
+          <div class="space-y-6">
+            {page.careers.openPositions.map((pos: any) => (
+              <div class="border-b border-gray-100 pb-6">
+                <h3 class="text-xl font-semibold text-brand-dark mb-2">{pos.position_title}</h3>
+                <RichText content={pos.position_description} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  )}
+
+  {/* ── Generic / About page ── */}
+  {(page.pageType === 'generic' || page.pageType === 'about') && (
+    <div class="container mx-auto px-4 py-10">
+      <h1 class="text-4xl font-serif font-bold text-brand-dark mb-8">{page.title}</h1>
+      {page.content && (
+        <div class="max-w-3xl">
+          <RichText content={page.content} />
+        </div>
+      )}
+    </div>
+  )}
+</Base>

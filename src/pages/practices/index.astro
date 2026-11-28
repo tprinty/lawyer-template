@@ -1,0 +1,28 @@
+---
+export const prerender = true
+
+import Base from '../../layouts/Base.astro'
+import { getPractices } from '../../lib/payload'
+
+const { docs: practices } = await getPractices()
+---
+
+<Base title="Practice Areas">
+  <div class="container mx-auto px-4 py-10">
+    <h1 class="text-4xl font-serif font-bold text-brand-dark mb-10">Practice Areas</h1>
+    <ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {practices.map((p: any) => (
+        <li>
+          <a
+            href={`/practices/${p.slug}`}
+            class="block border border-gray-200 p-6 hover:border-brand-primary hover:shadow-sm transition-all group"
+          >
+            <h2 class="text-xl font-serif font-semibold text-brand-dark group-hover:text-brand-primary transition-colors">
+              {p.title}
+            </h2>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
