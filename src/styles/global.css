@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Global base styles */
+body {
+  @apply text-gray-900 bg-white;
+}
+
+/* Prose overrides for rich text */
+.prose h2 {
+  @apply font-serif;
+}
+
+.prose h3 {
+  @apply font-serif;
+}
+
+.prose a {
+  @apply text-brand-primary hover:underline;
+}
