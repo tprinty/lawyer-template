@@ -4,18 +4,17 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { officesCollection } from './src/payload/collections/Offices'
+import { admissionsCollection } from './src/payload/collections/Admissions'
+import { practicesCollection } from './src/payload/collections/Practices'
+import { mediaCollection } from './src/payload/collections/Media'
+import { attorneysCollection } from './src/payload/collections/Attorneys'
+import { postsCollection } from './src/payload/collections/Posts'
+import { pagesCollection } from './src/payload/collections/Pages'
+import { siteSettingsGlobal } from './src/payload/globals/SiteSettings'
+
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-
-// Collections and globals imported after they are created
-// import { officesCollection } from './src/payload/collections/Offices'
-// import { admissionsCollection } from './src/payload/collections/Admissions'
-// import { practicesCollection } from './src/payload/collections/Practices'
-// import { attorneysCollection } from './src/payload/collections/Attorneys'
-// import { postsCollection } from './src/payload/collections/Posts'
-// import { pagesCollection } from './src/payload/collections/Pages'
-// import { mediaCollection } from './src/payload/collections/Media'
-// import { siteSettingsGlobal } from './src/payload/globals/SiteSettings'
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? 'dev-secret-change-me',
@@ -30,17 +29,16 @@ export default buildConfig({
     },
   }),
   collections: [
-    // Uncomment as collections are created:
-    // officesCollection,
-    // admissionsCollection,
-    // practicesCollection,
-    // mediaCollection,
-    // attorneysCollection,
-    // postsCollection,
-    // pagesCollection,
+    mediaCollection,
+    officesCollection,
+    admissionsCollection,
+    practicesCollection,
+    attorneysCollection,
+    postsCollection,
+    pagesCollection,
   ],
   globals: [
-    // siteSettingsGlobal,
+    siteSettingsGlobal,
   ],
   upload: {
     limits: {
