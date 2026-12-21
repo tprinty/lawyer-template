@@ -3,8 +3,12 @@ import node from '@astrojs/node'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  output: 'hybrid',
+  output: 'server',
   adapter: node({ mode: 'standalone' }),
+  server: {
+    port: parseInt(process.env.PORT ?? '4321'),
+    host: true,
+  },
   vite: {
     plugins: [tailwindcss()],
   },

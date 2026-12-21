@@ -28,8 +28,8 @@ const siteName = settings?.branding?.siteName ?? clientConfig.siteName
 const sep = clientConfig.seo.titleSeparator ?? ' | '
 const pageTitle = props.title ? `${props.title}${sep}${siteName}` : siteName
 
-const gtmId = settings?.analytics?.gtmId ?? clientConfig.analytics.gtmId || undefined
-const ga4Id = settings?.analytics?.ga4Id ?? clientConfig.analytics.ga4Id || undefined
+const gtmId = (settings?.analytics?.gtmId ?? clientConfig.analytics.gtmId) || undefined
+const ga4Id = (settings?.analytics?.ga4Id ?? clientConfig.analytics.ga4Id) || undefined
 const metaDesc = props.description ?? settings?.seoDefaults?.metaDescription ?? clientConfig.seo.defaultDescription
 const ogImg = props.ogImage ?? settings?.seoDefaults?.ogImage?.url
 ---

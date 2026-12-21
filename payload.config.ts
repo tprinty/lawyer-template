@@ -11,6 +11,7 @@ import { mediaCollection } from './src/payload/collections/Media'
 import { attorneysCollection } from './src/payload/collections/Attorneys'
 import { postsCollection } from './src/payload/collections/Posts'
 import { pagesCollection } from './src/payload/collections/Pages'
+import { usersCollection } from './src/payload/collections/Users'
 import { siteSettingsGlobal } from './src/payload/globals/SiteSettings'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -29,6 +30,7 @@ export default buildConfig({
     },
   }),
   collections: [
+    usersCollection,
     mediaCollection,
     officesCollection,
     admissionsCollection,

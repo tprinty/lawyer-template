@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "admin": "next dev --port 3001"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
@@ -18,12 +19,15 @@
     "astro": "^7.4.13",
     "nodemailer": "^10.6.1",
     "payload": "^3.94.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitest/coverage-v8": "^5.1.2",
     "tailwindcss": "^4.3.5",
+    "typescript": "7.0.2",
     "vitest": "^5.1.2"
   }
 }

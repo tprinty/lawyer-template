@@ -1,0 +1,1 @@
+/home/tprinty/src/lawyer-template/payload.config.ts

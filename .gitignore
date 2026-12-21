@@ -24,6 +24,15 @@ pnpm-debug.log*
 # Payload
 src/payload-types.ts
 
+# Next.js build artifacts
+.next/
+next-env.d.ts
+admin/.next/
+admin/next-env.d.ts
+admin/node_modules
+AGENTS.md
+admin/AGENTS.md
+
 # Uploaded media (committed via volume in Docker)
 public/media/*
 !public/media/.gitkeep
